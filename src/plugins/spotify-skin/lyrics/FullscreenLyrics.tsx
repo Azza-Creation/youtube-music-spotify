@@ -102,7 +102,18 @@ export const FullscreenLyrics = () => {
   // Auto-scroll the active line to the vertical center.
   let scroller: HTMLDivElement | undefined;
   let lastUserScroll = 0;
-  const markUserScroll = () => (lastUserScroll = Date.now());
+  let browseTimer: number | undefined;
+  const [isBrowsing, setIsBrowsing] = createSignal(false);
+
+  const markUserScroll = () => {
+    lastUserScroll = Date.now();
+    setIsBrowsing(true);
+    window.clearTimeout(browseTimer);
+    browseTimer = window.setTimeout(() => {
+      setIsBrowsing(false);
+    }, USER_SCROLL_GRACE_MS);
+  };
+  onCleanup(() => window.clearTimeout(browseTimer));
 
   const scrollToActive = (behavior: ScrollBehavior) => {
     if (!scroller) return;
@@ -138,6 +149,8 @@ export const FullscreenLyrics = () => {
     on([isLyricsOpen, () => nowPlaying()?.videoId, lyrics], ([open]) => {
       if (!open) return;
       lastUserScroll = 0;
+      setIsBrowsing(false);
+      window.clearTimeout(browseTimer);
       if (scroller) scroller.scrollTop = 0;
       queueMicrotask(() => scrollToActive('instant'));
     }),
@@ -226,26 +239,39 @@ export const FullscreenLyrics = () => {
             <p class="sp-lyrics-status">No lyrics available for this song.</p>
           </Match>
           <Match when={lyrics().kind === 'synced'}>
-            <div class="sp-lyrics-lines synced">
+            <div
+              class="sp-lyrics-lines synced"
+              classList={{ browsing: isBrowsing() }}
+            >
               <For
                 each={(lyrics() as Extract<Resolved, { kind: 'synced' }>).lines}
               >
-                {(line, i) => (
-                  <p
-                    class="sp-line"
-                    classList={{
-                      active: i() === activeIndex(),
-                      past: i() < activeIndex(),
-                    }}
-                    data-line={i()}
-                    onClick={() => {
-                      lastUserScroll = 0;
-                      seekToMs(line.timeInMs);
-                    }}
-                  >
-                    {line.text.trim() || '♪'}
-                  </p>
-                )}
+                {(line, i) => {
+                  const distance = () => {
+                    const active = activeIndex();
+                    const raw = active < 0 ? i() + 1 : Math.abs(i() - active);
+                    return Math.min(raw, 4);
+                  };
+                  return (
+                    <p
+                      class="sp-line"
+                      classList={{
+                        active: i() === activeIndex(),
+                        past: i() < activeIndex(),
+                      }}
+                      data-dist={distance()}
+                      data-line={i()}
+                      onClick={() => {
+                        lastUserScroll = 0;
+                        setIsBrowsing(false);
+                        window.clearTimeout(browseTimer);
+                        seekToMs(line.timeInMs);
+                      }}
+                    >
+                      {line.text.trim() || '♪'}
+                    </p>
+                  );
+                }}
               </For>
             </div>
           </Match>
