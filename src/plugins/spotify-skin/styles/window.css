@@ -5,13 +5,17 @@
 #sp-window-controls {
   position: fixed;
   top: 0;
-  left: 14px;
+  left: 0;
+  width: 74px;
   height: var(--menu-bar-height, 32px);
+  padding-left: 14px;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: 8px;
-  z-index: 10000001;
-  -webkit-app-region: no-drag;
+  z-index: 10000002;
+  -webkit-app-region: no-drag !important;
+  pointer-events: auto;
 }
 
 .sp-traffic-dot {
@@ -24,6 +28,7 @@
   border-radius: 50%;
   cursor: pointer;
   color: rgba(0, 0, 0, 0.72);
+  -webkit-app-region: no-drag !important;
   transition:
     background 0.15s ease,
     transform 0.12s ease,
@@ -62,17 +67,22 @@ body.spotify-skin.sp-unfocused #sp-window-controls:not(:hover) .sp-traffic-dot {
   border-color: rgba(255, 255, 255, 0.08);
 }
 
-/* Shift in-app-menu's compact hamburger button right beside the 3 dots */
+/* Start in-app-menu's drag bar AFTER the 3 macOS dots so its drag region never steals their clicks */
 body.spotify-skin #ytmd-title-bar-main-panel {
-  padding-left: 74px !important;
+  left: 74px !important;
+  width: calc(100% - 74px) !important;
+  padding-left: 4px !important;
   background: transparent !important;
   border-bottom: none !important;
 }
 
-/* Style the compact hamburger & menu items to match the skin */
+/* Style the compact hamburger & menu items to match the skin and stay clickable */
+body.spotify-skin #ytmd-title-bar-main-panel > *,
 body.spotify-skin #ytmd-title-bar-main-panel button {
   color: var(--sp-accent-soft, #ffd1e6);
+  -webkit-app-region: no-drag !important;
 }
+body.spotify-skin #ytmd-title-bar-main-panel > *:hover,
 body.spotify-skin #ytmd-title-bar-main-panel button:hover {
   color: #ffffff;
 }
