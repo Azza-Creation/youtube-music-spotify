@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="./assets/generated/icons/png/128x128.png" width="96" height="96" alt="App Logo" />
+
 # YouTube Music — Spotify Skin for Windows 11
 
 A custom Windows 11 fork of [**pear-devs/pear-desktop**](https://github.com/pear-devs/pear-desktop) *(formerly `th-ch/youtube-music`)* featuring a Spotify-inspired dark UI with pink accents, Windows 11 Mica, macOS-style window controls, Instagram-style centered synced lyrics, and a True Fullscreen mode with a transparent floating playback bar.
