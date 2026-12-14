@@ -1,311 +1,139 @@
 <div align="center">
 
-# :pear: Pear Desktop
+# YouTube Music — Spotify Skin for Windows 11
 
-[![GitHub release](https://img.shields.io/github/release/pear-devs/pear-desktop.svg?style=for-the-badge)](https://github.com/pear-devs/pear-desktop/releases/)
-[![GitHub license](https://img.shields.io/github/license/pear-devs/pear-desktop.svg?style=for-the-badge)](https://github.com/pear-devs/pear-desktop/blob/master/license)
-[![eslint code style](https://img.shields.io/badge/code_style-eslint-5ed9c7.svg?style=for-the-badge)](https://github.com/pear-devs/pear-desktop/blob/master/eslint.config.mjs)
-[![Build status](https://img.shields.io/github/actions/workflow/status/pear-devs/pear-desktop/build.yml?branch=master&style=for-the-badge)](https://GitHub.com/pear-devs/pear-desktop/releases/)
-[![GitHub All Releases](https://img.shields.io/github/downloads/pear-devs/pear-desktop/total?style=for-the-badge)](https://GitHub.com/pear-devs/pear-desktop/releases/)
-<!--[![AUR](https://img.shields.io/aur/version/pear-desktop-bin?color=blueviolet&style=for-the-badge)](https://aur.archlinux.org/packages/pear-desktop-bin)-->
-[![Known Vulnerabilities](https://snyk.io/test/github/pear-devs/pear-desktop/badge.svg)](https://snyk.io/test/github/pear-devs/pear-desktop)
+A custom Windows 11 fork of [**pear-devs/pear-desktop**](https://github.com/pear-devs/pear-desktop) *(formerly `th-ch/youtube-music`)* featuring a Spotify-inspired dark UI with pink accents, Windows 11 Mica, macOS-style window controls, Instagram-style centered synced lyrics, and a True Fullscreen mode with a transparent floating playback bar.
+
+[![Upstream Repository](https://img.shields.io/badge/upstream-pear--devs%2Fpear--desktop-1db954?style=for-the-badge&logo=github)](https://github.com/pear-devs/pear-desktop)
+[![License: MIT](https://img.shields.io/badge/license-MIT-ff4f9a?style=for-the-badge)](./license)
 
 </div>
 
-<!--![Screenshot](web/screenshot.png "Screenshot")-->
+> [!NOTE]
+> **Forked from [pear-devs/pear-desktop](https://github.com/pear-devs/pear-desktop)** (upstream `master` is preserved on the `master` branch and `upstream` remote). Almost all additions live inside the self-contained [`src/plugins/spotify-skin/`](./src/plugins/spotify-skin) plugin so pulling future upstream updates stays straightforward. Google continues to handle login, DRM, and audio streaming natively inside Electron's webview.
 
-- Native look & feel extension
+---
+
+## What's Added in This Fork
+
+### 1. Spotify-Style Dark UI & Pink Accent Theme
+- **3-Panel Floating Card Layout:** Fixed rounded left sidebar (Home, Explore, Library, and your playlists), rounded main browse/queue panel with a pill-shaped search bar, mood filter pills, and hover play buttons.
+- **Windows 11 Mica Backdrop:** Applies native Windows 11 Mica behind the floating dark panels (automatically yields if the upstream `transparent-player` plugin is enabled).
+- **Pink-on-Dark Palette (Default):** Keeps all surfaces and panels dark while styling interactive controls, headings, card titles, sidebar indicators, progress bar, and volume rocker in pink — brightening to crisp **white** on hover or highlight.
+- **State-Aware Play/Pause Button:** Dark circular button with a pink icon while paused; switches to a glowing pink circle while playing.
+- **Customizable via Menu:** Open `≡ → Plugins → Spotify Skin` to toggle Mica, toggle fullscreen lyrics, pick from 5 accent presets (*Pink, Spotify green, Blue, Orange, Purple*), or disable the skin entirely to return to stock YouTube Music.
+
+### 2. Responsive Spotify Bottom Playback Bar
+- **Three-Column CSS Grid Layout:** Track artwork, title/artist, and like controls on the left; playback buttons, progress bar, and timestamp cleanly aligned in the center; lyrics, fullscreen, captions, repeat, shuffle, speaker + always-visible volume slider, and queue on the right.
+- Scales cleanly from compact 1280px windows up to maximized ultrawide displays (2560px+) without overlapping controls.
+
+### 3. Centered Instagram-Style Synced Lyrics
+- **LRCLIB-First Fetching:** Reuses the upstream `synced-lyrics` plugin store with [LRCLIB](https://lrclib.net/) prioritized for time-synced `.lrc` lyrics, automatically falling back to YTMusic / LyricsGenius synced or plain lyrics.
+- **Frame-Accurate Sync:** Uses a `requestAnimationFrame` clock reading the player's `<video>.currentTime` with binary-search active-line matching ([`active-line.ts`](./src/plugins/spotify-skin/lyrics/active-line.ts)).
+- **Depth-of-Field Transitions:** Horizontally and vertically centered lyrics over blurred album artwork — the active singing line scales up in crisp white with a soft glow while lines before and after progressively fade, shrink, and softly blur by distance.
+- **Click-to-Seek & Smooth Browsing:** Clicking any synced line seeks playback directly to that timestamp; manually scrolling or hovering temporarily relaxes the blur and pauses auto-scroll for 3 seconds so you can browse freely.
+
+### 4. macOS-Style Window Controls & Compact Menu
+- **No Windows Caption Bar:** Replaces Windows' native `— □ ×` overlay with classic **red / yellow / green** circular close, minimize, and maximize buttons in the top-left corner, complete with hover glyphs and unfocused dimming.
+- **Compact `≡` Menu:** Tucks `Plugins / Options / View / Navigation / About` behind a single hamburger icon next to the 3 dots, leaving the rest of the top bar clean and draggable.
+
+### 5. True Fullscreen Mode & Transparent Floating Bar
+- **Edge-to-Edge Immersive View:** Toggle via the Fullscreen button in the player bar, the button in the lyrics header, or `F11`.
+- Hides the window controls and top bar completely so the blurred album art and centered lyrics fill 100% of the monitor.
+- Makes the bottom playback bar transparent so the album art, track details, playback buttons, progress bar, and volume controls float directly over the blurred background.
+
+### 6. Windows 11 Defaults Enabled Out of the Box
+Configured in [`src/config/defaults.ts`](./src/config/defaults.ts):
+- `spotify-skin` enabled by default (Pink accent, Mica, fullscreen lyrics).
+- `synced-lyrics` enabled by default (`LRCLib` preferred provider).
+- `taskbar-mediacontrol` enabled by default (Windows taskbar hover prev / play / next buttons).
+- System tray minimization + tray click play/pause enabled by default, alongside native Windows media keys & media flyout support.
+
+---
+
+## Shortcuts & Controls
+
+| Shortcut / Control | Action |
+| --- | --- |
+| `Ctrl+L` or Microphone icon | Toggle fullscreen synced lyrics |
+| `F11` or Fullscreen icon | Toggle True Fullscreen mode (transparent floating bottom bar) |
+| `Esc` | Exit True Fullscreen first if active, otherwise close lyrics |
+| Click any synced lyric line | Seek song to that line |
+| `≡` (or `` ` ``) | Expand / collapse the app menu (`Plugins`, `Options`, `View`, …) |
+| Red / Yellow / Green dots | Close (to tray when enabled) / Minimize / Maximize & Restore |
+
+---
+
+## Key Fork Files
+
+```text
+src/
+├── index.ts                                  # Disables Windows titleBarOverlay when spotify-skin is active
+├── config/defaults.ts                        # Enables Windows 11 defaults, tray, taskbar controls, lyrics & skin
+├── i18n/resources/en.json                    # English labels for Spotify Skin plugin & menu
+├── plugins/in-app-menu/renderer.tsx          # Starts in-app menu collapsed to compact ≡ when spotify-skin is active
+└── plugins/spotify-skin/
+    ├── index.ts                              # Plugin definition & stylesheet registration
+    ├── backend.ts                            # Windows 11 Mica material & window/fullscreen IPC handlers
+    ├── menu.ts                               # Plugins -> Spotify Skin menu options
+    ├── renderer.tsx                          # Overlay/controls mounting, playback state tracking, shortcuts
+    ├── selectors.ts                          # Centralized YouTube Music DOM selectors
+    ├── types.ts                              # Plugin config & accent color presets
+    ├── controls/
+    │   └── WindowControls.tsx                # macOS-style red/yellow/green window buttons
+    ├── lyrics/
+    │   ├── FullscreenLyrics.tsx              # Centered Instagram-style lyrics overlay (Solid.js)
+    │   ├── active-line.ts                    # Binary search timestamp -> active line index
+    │   ├── active-line.test.ts               # Playwright unit tests for active-line lookup
+    │   ├── button.ts                         # Player-bar lyrics & fullscreen buttons
+    │   └── state.ts                          # Shared reactive state & window IPC helpers
+    └── styles/
+        ├── palette.css                       # Dark surfaces + pink accent tokens
+        ├── layout.css                        # Spotify 3-panel layout, cards, chips & headings
+        ├── player-bar.css                    # Responsive 3-column CSS Grid bottom playback bar
+        ├── lyrics.css                        # Centered lyrics, distance blur/fade & header controls
+        └── window.css                        # macOS traffic lights, drag regions & True Fullscreen mode
+```
+
+---
+
+## Development & Building (Windows)
+
+Requires **Node.js ≥ 22** and **pnpm ≥ 12**.
+
+```bash
+# Install dependencies
+pnpm install --frozen-lockfile
+
+# Run in development mode
+pnpm dev
+
+# Production bundle & preview
+pnpm build
+pnpm start
+
+# Typecheck, lint plugin files, and run lyrics unit tests
+pnpm typecheck
+npx oxlint --type-aware src/plugins/spotify-skin
+npx playwright test src/plugins/synced-lyrics/parsers/lrc.test.ts src/plugins/spotify-skin/lyrics/active-line.test.ts
+
+# Package Windows x64 offline NSIS installer + portable .exe into ./pack/
+npx electron-builder --win nsis:x64 portable:x64 -p never
+```
+
+### Syncing Upstream Updates
+
+```bash
+git fetch upstream
+git checkout spotify-skin
+git merge upstream/master
+```
+
+---
+
+## Disclaimer & License
 
 > [!IMPORTANT]
-> ⚠️ Disclaimer
->
-> **No Affiliation**
->
-> This project, and its contributors, are not affiliated with, authorized by, endorsed by, or in any way officially connected with Google LLC, YouTube, or any of their subsidiaries or affiliates. **This is an independent, non-profit, and unofficial extension developed by a team of volunteers with the goal of providing a desktop experience.**
->
-> **Trademarks**
->
-> The names "Google" and "YouTube Music", as well as related names, marks, emblems, and images, are registered trademarks of their respective owners. Any use of these trademarks is for identification and reference purposes only and does not imply any association with the trademark holder. We have no intention of infringing upon these trademarks or causing harm to the trademark holders.
->
-> **Limitation of Liability**
->
-> This application (extension) is provided "AS IS", and you use it at your own risk. In no event shall the developers or contributors be liable for any claim, damages, or other liability, including any legal consequences, arising from, out of, or in connection with the software or the use or other dealings in the software. The responsibility for any and all outcomes of using this software rests entirely with the user.
+> **No Affiliation:** This project is an independent, unofficial fork of [pear-devs/pear-desktop](https://github.com/pear-devs/pear-desktop) and is not affiliated with, authorized by, or endorsed by Google LLC, YouTube, Spotify AB, or Apple Inc. All trademarks belong to their respective owners.
 
-## Content
-
-- [Features](#features)
-- [Translation](#translation)
-- [Download](#download)
-  - [Arch Linux](#arch-linux)
-  - [Solus](#solus)
-  - [MacOS](#macos)
-  - [Windows](#windows)
-    - [How to install without a network connection? (in Windows)](#how-to-install-without-a-network-connection-in-windows)
-- [Themes](#themes)
-- [Dev](#dev)
-- [Build your own plugins](#build-your-own-plugins)
-  - [Creating a plugin](#creating-a-plugin)
-  - [Common use cases](#common-use-cases)
-- [Build](#build)
-- [Production Preview](#production-preview)
-- [Tests](#tests)
-- [License](#license)
-- [FAQ](#faq)
-
-## Translation
-
-You can help with translation on [Hosted Weblate](https://bit.ly/48n5YF7).
-
-<a href="https://bit.ly/48n5YF7">
-  <img src="https://bit.ly/4q83L6S" alt="translation status" />
-  <img src="https://bit.ly/4h3zBxo" alt="translation status 2" />
-</a>
-
-## Download
-
-You can check out the [latest release](https://github.com/pear-devs/pear-desktop/releases/latest) to quickly find the
-latest version.
-
-### Arch Linux
-
-Install the [`pear-desktop`](https://aur.archlinux.org/packages/pear-desktop) package from the AUR. For AUR installation instructions, take a look at
-this [wiki page](https://wiki.archlinux.org/index.php/Arch_User_Repository#Installing_packages).
-
-### [Solus](https://getsol.us/)
-
-```bash
-sudo eopkg install pear-desktop
-```
-
-### macOS
-
-You can install the app using Homebrew (see the [cask definition](https://github.com/pear-devs/homebrew-pear)):
-
-```bash
-brew install pear-devs/pear/pear-desktop
-```
-
-If you install the app manually and get an error "is damaged and can’t be opened." when launching the app, run the following in the Terminal:
-
-```bash
-/usr/bin/xattr -cr /Applications/Pear\ Desktop.app
-```
-
-### Windows
-
-You can use the [Scoop package manager](https://scoop.sh) to install the `pear-desktop` package from
-the [`extras` bucket](https://github.com/ScoopInstaller/Extras).
-
-```bash
-scoop bucket add extras
-scoop install extras/pear-desktop
-```
-
-Alternately you can use [Winget](https://learn.microsoft.com/en-us/windows/package-manager/winget/), Windows 11s
-official CLI package manager to install the `pear-devs.pear-desktop` package.
-
-*Note: Microsoft Defender SmartScreen might block the installation since it is from an "unknown publisher". This is also
-true for the manual installation when trying to run the executable(.exe) after a manual download here on github (same
-file).*
-
-```bash
-winget install pear-devs.pear-desktop
-```
-
-#### How to install without a network connection? (in Windows)
-
-- Download the `*.nsis.7z` file for _your device architecture_ in [release page](https://github.com/pear-devs/pear-desktop/releases/latest).
-  - `x64` for 64-bit Windows
-  - `arm64` for ARM64 Windows
-- Download installer in release page. (`*-Setup.exe`)
-- Place them in the **same directory**.
-- Run the installer.
-
-## Themes
-
-You can load CSS files to change the look of the application (Options > Visual Tweaks > Themes).
-
-Some predefined themes are available in https://github.com/kerichdev/themes-for-ytmdesktop-player.
-
-## Dev
-
-```bash
-git clone https://github.com/pear-devs/pear-desktop
-cd pear-desktop
-pnpm install --frozen-lockfile
-pnpm dev
-```
-
-Instead of installing pnpm on your system, you can also use [devcontainers](https://containers.dev/). You can use devcontainers either as a development environment in VS Code, or as a way to easily build the project without installing dependencies on your host system.
-
-Note that this has it's own limitations (for example, GUI doesn't work on, at least some, Linux hosts).
-
-## Build your own plugins
-
-Using plugins, you can:
-
-- manipulate the app - the `BrowserWindow` from electron is passed to the plugin handler
-- change the front by manipulating the HTML/CSS
-
-### Creating a plugin
-
-Create a folder in `src/plugins/YOUR-PLUGIN-NAME`:
-
-- `index.ts`: the main file of the plugin
-```typescript
-import style from './style.css?inline'; // import style as inline
-
-import { createPlugin } from '@/utils';
-
-export default createPlugin({
-  name: 'Plugin Label',
-  restartNeeded: true, // if value is true, ytmusic show restart dialog
-  config: {
-    enabled: false,
-  }, // your custom config
-  stylesheets: [style], // your custom style,
-  menu: async ({ getConfig, setConfig }) => {
-    // All *Config methods are wrapped Promise<T>
-    const config = await getConfig();
-    return [
-      {
-        label: 'menu',
-        submenu: [1, 2, 3].map((value) => ({
-          label: `value ${value}`,
-          type: 'radio',
-          checked: config.value === value,
-          click() {
-            setConfig({ value });
-          },
-        })),
-      },
-    ];
-  },
-  backend: {
-    start({ window, ipc }) {
-      window.maximize();
-
-      // you can communicate with renderer plugin
-      ipc.handle('some-event', () => {
-        return 'hello';
-      });
-    },
-    // it fired when config changed
-    onConfigChange(newConfig) { /* ... */ },
-    // it fired when plugin disabled
-    stop(context) { /* ... */ },
-  },
-  renderer: {
-    async start(context) {
-      console.log(await context.ipc.invoke('some-event'));
-    },
-    // Only renderer available hook
-    onPlayerApiReady(api, context) {
-      // set plugin config easily
-      context.setConfig({ myConfig: api.getVolume() });
-    },
-    onConfigChange(newConfig) { /* ... */ },
-    stop(_context) { /* ... */ },
-  },
-  preload: {
-    async start({ getConfig }) {
-      const config = await getConfig();
-    },
-    onConfigChange(newConfig) {},
-    stop(_context) {},
-  },
-});
-```
-
-### Common use cases
-
-- injecting custom CSS: create a `style.css` file in the same folder then:
-
-```typescript
-// index.ts
-import style from './style.css?inline'; // import style as inline
-
-import { createPlugin } from '@/utils';
-
-export default createPlugin({
-  name: 'Plugin Label',
-  restartNeeded: true, // if value is true, pear-desktop will show a restart dialog
-  config: {
-    enabled: false,
-  }, // your custom config
-  stylesheets: [style], // your custom style
-  renderer() {} // define renderer hook
-});
-```
-
-- If you want to change the HTML:
-
-```typescript
-import { createPlugin } from '@/utils';
-
-export default createPlugin({
-  name: 'Plugin Label',
-  restartNeeded: true, // if value is true, ytmusic will show the restart dialog
-  config: {
-    enabled: false,
-  }, // your custom config
-  renderer() {
-    console.log('hello from renderer');
-  } // define renderer hook
-});
-```
-
-- communicating between the front and back: can be done using the ipcMain module from electron. See `index.ts` file and
-  example in `sponsorblock` plugin.
-
-## Build
-
-1. Clone the repo
-2. Follow [this guide](https://pnpm.io/installation) to install `pnpm`
-3. Run `pnpm install --frozen-lockfile` to install dependencies
-4. Run `pnpm build:OS`
-
-- `pnpm dist:win` - Windows
-- `pnpm dist:linux` - Linux (amd64)
-- `pnpm dist:linux:deb-arm64` - Linux (arm64 for Debian)
-- `pnpm dist:linux:rpm-arm64` - Linux (arm64 for Fedora)
-- `pnpm dist:mac` - macOS (amd64)
-- `pnpm dist:mac:arm64` - macOS (arm64)
-
-Builds the app for macOS, Linux, and Windows,
-using [electron-builder](https://github.com/electron-userland/electron-builder).
-
-### Building in devcontainer
-
-1. Clone the repo;
-2. Open the folder in VS Code;
-3. Reopen in container when prompted;
-4. Run `pnpm build` as above (choosing the desired target);
-5. Collect the built files from the `dist` folder.
-
-Since devcontainer uses a mount for the workspace, the built files will be available on the host system as well.
-
-## Production Preview
-
-```bash
-pnpm start
-```
-
-## Tests
-
-```bash
-pnpm test
-```
-
-Uses [Playwright](https://playwright.dev/) to test the app.
-
-## License
-
-MIT © [pear-devs](https://github.com/pear-devs/pear-desktop)
-
-## FAQ
-
-### Why apps menu isn't showing up?
-
-If `Hide Menu` option is on - you can show the menu with the <kbd>alt</kbd> key (or <kbd>\`</kbd> [backtick] if using
-the in-app-menu plugin)
+MIT License — based on [pear-devs/pear-desktop](https://github.com/pear-devs/pear-desktop) (see [`license`](./license)).
