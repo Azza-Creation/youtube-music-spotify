@@ -1,0 +1,370 @@
+/* ------------------------------------------------------------------ */
+/*  Spotify 3-panel layout: sidebar card + main card + bottom bar      */
+/* ------------------------------------------------------------------ */
+
+body.spotify-skin {
+  --sp-top-offset: calc(var(--menu-bar-height, 0px) + var(--sp-gap));
+  --sp-bottom-gap: var(--sp-gap);
+}
+
+body.spotify-skin:has(ytmusic-app-layout[player-visible]) {
+  --sp-bottom-gap: calc(var(--sp-player-height) + var(--sp-gap));
+}
+
+/* Blend the in-app menu titlebar into the Mica / dark base */
+body.spotify-skin #ytmd-title-bar-main-panel {
+  background: var(--sp-base) !important;
+  border-bottom: none !important;
+}
+
+/* Remove YouTube Music's half-screen gradient seam without hiding its child content */
+body.spotify-skin #browse-page #background {
+  display: none !important;
+}
+body.spotify-skin .background-gradient.ytmusic-browse-response {
+  background: transparent !important;
+  background-image: none !important;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Fixed left sidebar (rounded Spotify card)                          */
+/* ------------------------------------------------------------------ */
+
+body.spotify-skin #mini-guide-background {
+  display: none !important;
+}
+
+body.spotify-skin tp-yt-app-drawer#guide {
+  top: var(--sp-top-offset) !important;
+  bottom: var(--sp-bottom-gap) !important;
+  left: var(--sp-gap) !important;
+  height: auto !important;
+  width: calc(var(--sp-sidebar-width) - var(--sp-gap) * 2) !important;
+  border-radius: var(--sp-radius) !important;
+  overflow: hidden !important;
+  z-index: 4 !important;
+}
+
+body.spotify-skin tp-yt-app-drawer#guide #contentContainer {
+  padding: 12px 0 !important;
+  background: var(--sp-panel) !important;
+  border-radius: var(--sp-radius) !important;
+  box-sizing: border-box !important;
+}
+
+body.spotify-skin #guide-wrapper {
+  position: static !important;
+  width: 100% !important;
+  height: 100% !important;
+  background: transparent !important;
+  border-right: none !important;
+}
+
+body.spotify-skin #guide-spacer {
+  display: none !important;
+}
+
+body.spotify-skin #guide-content {
+  height: 100% !important;
+  width: 100% !important;
+}
+
+body.spotify-skin ytmusic-guide-renderer {
+  width: 100% !important;
+  height: 100% !important;
+  padding: 4px 8px 24px !important;
+  box-sizing: border-box !important;
+  background: transparent !important;
+}
+
+/* Sidebar nav items (Home / Explore / Library + Playlists) */
+body.spotify-skin ytmusic-guide-entry-renderer {
+  display: block !important;
+  width: 100% !important;
+  margin: 2px 0 !important;
+  border-radius: 6px !important;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+body.spotify-skin ytmusic-guide-entry-renderer tp-yt-paper-item {
+  width: 100% !important;
+  box-sizing: border-box !important;
+  padding: 0 14px !important;
+  min-height: 44px !important;
+  border-radius: 6px !important;
+  color: var(--sp-subdued) !important;
+  font-weight: 700 !important;
+  background: transparent !important;
+}
+
+body.spotify-skin ytmusic-guide-entry-renderer:hover tp-yt-paper-item {
+  color: var(--sp-text) !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+}
+
+body.spotify-skin ytmusic-guide-entry-renderer[active] tp-yt-paper-item {
+  color: var(--sp-text) !important;
+  background: var(--sp-hover) !important;
+}
+
+body.spotify-skin ytmusic-guide-renderer #divider {
+  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+  margin: 12px 8px !important;
+}
+
+/* "New playlist" / "Sign in" pill buttons inside the sidebar */
+body.spotify-skin ytmusic-guide-renderer yt-button-renderer button,
+body.spotify-skin ytmusic-guide-signin-promo-renderer button {
+  border-radius: 999px !important;
+  background: var(--sp-elevated) !important;
+  color: var(--sp-text) !important;
+  font-weight: 700 !important;
+}
+body.spotify-skin ytmusic-guide-renderer yt-button-renderer button:hover,
+body.spotify-skin ytmusic-guide-signin-promo-renderer button:hover {
+  background: var(--sp-hover) !important;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Main content rounded card + top bar                                */
+/* ------------------------------------------------------------------ */
+
+/* Rounded Spotify panel sitting behind the scrollable main view */
+body.spotify-skin ytmusic-app-layout::before {
+  content: '';
+  position: fixed;
+  z-index: 0;
+  left: var(--sp-sidebar-width);
+  right: var(--sp-gap);
+  top: var(--sp-top-offset);
+  bottom: var(--sp-bottom-gap);
+  border-radius: var(--sp-radius);
+  background: linear-gradient(
+    180deg,
+    var(--sp-panel-top) 0%,
+    var(--sp-panel) 240px
+  );
+  pointer-events: none;
+}
+
+/* Top cover mask so scrolled text doesn't peek above the rounded main card */
+body.spotify-skin ytmusic-app-layout::after {
+  content: '';
+  position: fixed;
+  z-index: 6;
+  left: var(--sp-sidebar-width);
+  right: var(--sp-gap);
+  top: var(--menu-bar-height, 0px);
+  height: var(--sp-gap);
+  background: var(--sp-base);
+  pointer-events: none;
+}
+
+/* Top bar sits inside the top of the main card */
+body.spotify-skin #nav-bar-background {
+  left: var(--sp-sidebar-width) !important;
+  right: var(--sp-gap) !important;
+  width: auto !important;
+  top: var(--sp-top-offset) !important;
+  height: var(--sp-nav-height) !important;
+  border-radius: var(--sp-radius) var(--sp-radius) 0 0 !important;
+  background: rgba(24, 24, 24, 0.85) !important;
+  backdrop-filter: blur(20px);
+  border-bottom: none !important;
+}
+
+body.spotify-skin #nav-bar-divider {
+  display: none !important;
+}
+
+body.spotify-skin ytmusic-nav-bar {
+  left: var(--sp-sidebar-width) !important;
+  right: var(--sp-gap) !important;
+  width: auto !important;
+  top: var(--sp-top-offset) !important;
+  height: var(--sp-nav-height) !important;
+  padding: 0 20px !important;
+  box-sizing: border-box !important;
+}
+
+/* Hide the hamburger + YouTube Music logo when the sidebar is pinned open */
+body.spotify-skin
+  ytmusic-app:not([guide-collapsed])
+  ytmusic-nav-bar
+  #left-content {
+  display: none !important;
+}
+
+body.spotify-skin ytmusic-nav-bar .center-content {
+  padding: 0 !important;
+  height: var(--sp-nav-height) !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+}
+
+body.spotify-skin ytmusic-nav-bar #right-content {
+  padding: 0 !important;
+}
+
+/* Pill-shaped Spotify search bar */
+body.spotify-skin ytmusic-search-box {
+  height: 40px !important;
+  max-width: 420px !important;
+  width: 100% !important;
+  border-radius: 999px !important;
+}
+
+body.spotify-skin ytmusic-search-box .search-box {
+  height: 40px !important;
+  border-radius: 999px !important;
+  background: var(--sp-elevated) !important;
+  border: 1px solid transparent !important;
+  padding: 0 12px !important;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+body.spotify-skin ytmusic-search-box .search-box:hover {
+  background: var(--sp-hover) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+body.spotify-skin ytmusic-search-box[opened] .search-box,
+body.spotify-skin ytmusic-search-box:focus-within .search-box {
+  background: var(--sp-hover) !important;
+  border-color: rgba(255, 255, 255, 0.75) !important;
+}
+
+body.spotify-skin ytmusic-search-box #suggestion-list {
+  border-radius: var(--sp-radius) !important;
+  background: var(--sp-elevated) !important;
+  margin-top: 6px !important;
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.55) !important;
+}
+
+/* Main browse / search scrollable content stays inside the right card */
+body.spotify-skin #content {
+  z-index: 1;
+  padding-bottom: calc(var(--sp-bottom-gap) + 32px) !important;
+}
+
+body.spotify-skin #browse-page,
+body.spotify-skin ytmusic-search-page {
+  padding-right: 16px !important;
+  box-sizing: border-box !important;
+}
+
+/* Player page (Up Next / Queue / Video) inside the same rounded main card */
+body.spotify-skin ytmusic-player-page {
+  left: var(--sp-sidebar-width) !important;
+  right: var(--sp-gap) !important;
+  width: auto !important;
+  top: calc(var(--sp-top-offset) + var(--sp-nav-height)) !important;
+  bottom: var(--sp-bottom-gap) !important;
+  height: auto !important;
+  margin-top: 0 !important;
+  border-radius: 0 0 var(--sp-radius) var(--sp-radius) !important;
+  background: var(--sp-panel) !important;
+  overflow: hidden !important;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Spotify-style filter chips, cards, hover play button & lists       */
+/* ------------------------------------------------------------------ */
+
+/* Mood / genre filter pills */
+body.spotify-skin ytmusic-chip-cloud-chip-renderer a {
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: none !important;
+  color: var(--sp-text) !important;
+  font-weight: 500 !important;
+  transition: background 0.15s ease;
+}
+
+body.spotify-skin ytmusic-chip-cloud-chip-renderer a:hover {
+  background: rgba(255, 255, 255, 0.16) !important;
+}
+
+body.spotify-skin ytmusic-chip-cloud-chip-renderer[is-selected] a {
+  background: #ffffff !important;
+  color: #000000 !important;
+  font-weight: 700 !important;
+}
+
+/* Album & playlist cards */
+body.spotify-skin ytmusic-two-row-item-renderer {
+  padding: 12px !important;
+  margin: -4px !important;
+  border-radius: var(--sp-radius) !important;
+  transition: background 0.2s ease;
+}
+
+body.spotify-skin ytmusic-two-row-item-renderer:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+
+body.spotify-skin ytmusic-two-row-item-renderer .image-wrapper,
+body.spotify-skin ytmusic-two-row-item-renderer ytmusic-thumbnail-renderer {
+  border-radius: 6px !important;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+/* Spotify's round accent-colored play button on cards */
+body.spotify-skin ytmusic-two-row-item-renderer ytmusic-play-button-renderer {
+  --ytmusic-play-button-background-color: var(--sp-accent) !important;
+  --ytmusic-play-button-active-background-color: var(--sp-accent) !important;
+  --ytmusic-play-button-icon-color: #000000 !important;
+  width: 48px !important;
+  height: 48px !important;
+  border-radius: 50% !important;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.45) !important;
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease !important;
+}
+
+body.spotify-skin
+  ytmusic-two-row-item-renderer:hover
+  ytmusic-play-button-renderer,
+body.spotify-skin
+  ytmusic-two-row-item-renderer
+  ytmusic-play-button-renderer[state='playing'] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+body.spotify-skin
+  ytmusic-two-row-item-renderer
+  ytmusic-play-button-renderer:hover {
+  transform: scale(1.06) !important;
+}
+
+/* Track list rows */
+body.spotify-skin ytmusic-responsive-list-item-renderer {
+  border-radius: 6px !important;
+  padding: 4px 12px !important;
+  border-bottom: none !important;
+  transition: background 0.12s ease;
+}
+
+body.spotify-skin ytmusic-responsive-list-item-renderer:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* Section headings */
+body.spotify-skin ytmusic-carousel-shelf-basic-header-renderer .title {
+  font-weight: 700 !important;
+  letter-spacing: -0.02em !important;
+}
+
+/* Narrow window fallback: allow the collapsed guide to still look tidy */
+body.spotify-skin ytmusic-app[guide-collapsed] {
+  --sp-sidebar-width: 8px;
+}

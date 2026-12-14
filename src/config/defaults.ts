@@ -42,8 +42,8 @@ export interface DefaultConfig {
 
 export const defaultConfig: DefaultConfig = {
   'window-size': {
-    width: 1100,
-    height: 550,
+    width: 1280,
+    height: 800,
   },
   'window-maximized': false,
   'window-position': {
@@ -52,7 +52,7 @@ export const defaultConfig: DefaultConfig = {
   },
   'url': 'https://music.\u0079\u006f\u0075\u0074\u0075\u0062\u0065.com',
   'options': {
-    tray: false,
+    tray: true,
     appVisible: true,
     autoUpdates: true,
     alwaysOnTop: false,
@@ -62,7 +62,7 @@ export const defaultConfig: DefaultConfig = {
     disableHardwareAcceleration: false,
     removeUpgradeButton: false,
     restartOnConfigChanges: false,
-    trayClickPlayPause: false,
+    trayClickPlayPause: true,
     autoResetAppCache: false,
     resumeOnStart: true,
     likeButtons: '',
@@ -73,5 +73,10 @@ export const defaultConfig: DefaultConfig = {
     usePodcastParticipantAsArtist: false,
     themes: [],
   },
-  'plugins': {},
+  'plugins': {
+    // Spotify-style experience + Windows 11 integration on first launch.
+    'spotify-skin': { enabled: true },
+    'synced-lyrics': { enabled: true, preferredProvider: 'LRCLib' },
+    'taskbar-mediacontrol': { enabled: true },
+  },
 };

@@ -835,6 +835,24 @@
       "description": "Automatically Skips non-music parts like intro/outro or parts of music videos where the song isn't playing",
       "name": "SponsorBlock"
     },
+    "spotify-skin": {
+      "description": "Spotify-style layout, colors and fullscreen synced lyrics, with a Windows 11 Mica backdrop",
+      "menu": {
+        "accent": {
+          "label": "Accent color",
+          "submenu": {
+            "blue": "Blue",
+            "green": "Spotify green",
+            "orange": "Orange",
+            "pink": "Pink",
+            "purple": "Purple"
+          }
+        },
+        "fullscreen-lyrics": "Fullscreen lyrics view (Ctrl+L)",
+        "mica": "Mica window backdrop (Windows 11)"
+      },
+      "name": "Spotify Skin"
+    },
     "synced-lyrics": {
       "description": "Provides synced lyrics to songs, using providers like LRClib.",
       "errors": {
