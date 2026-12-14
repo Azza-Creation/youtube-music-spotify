@@ -21,6 +21,6 @@ export type AccentPreset = keyof typeof accentPresets;
 export const defaultSpotifySkinConfig: SpotifySkinConfig = {
   enabled: true,
   mica: true,
-  accent: accentPresets.green,
+  accent: accentPresets.pink,
   fullscreenLyrics: true,
 };

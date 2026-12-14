@@ -46,7 +46,10 @@ export const renderer = createRenderer<
     overlayHost?: HTMLElement;
     observer?: MutationObserver;
     onKeyDown?: (e: KeyboardEvent) => void;
+    boundVideo?: HTMLVideoElement | null;
+    onPlayStateChange?: () => void;
     applyConfig: (config: SpotifySkinConfig) => Promise<void>;
+    bindPlaybackState: () => void;
     mountOverlay: () => void;
     unmountOverlay: () => void;
   },
@@ -55,7 +58,7 @@ export const renderer = createRenderer<
   config: null,
 
   async start(ctx: RendererContext<SpotifySkinConfig>) {
-    document.body.classList.add('spotify-skin');
+    document.body.classList.add('spotify-skin', 'sp-paused');
     await this.applyConfig(await ctx.getConfig());
 
     updateNowPlaying(getSongInfo());
@@ -85,6 +88,8 @@ export const renderer = createRenderer<
   onPlayerApiReady(api: MusicPlayer) {
     setPlayerApi(api);
     openGuide();
+    this.bindPlaybackState();
+    api.addEventListener('videodatachange', () => this.bindPlaybackState());
 
     if (this.config?.fullscreenLyrics) ensureLyricsButton();
 
@@ -95,9 +100,38 @@ export const renderer = createRenderer<
       this.observer?.disconnect();
       this.observer = new MutationObserver(() => {
         if (this.config?.fullscreenLyrics) ensureLyricsButton();
+        this.bindPlaybackState();
       });
       this.observer.observe(playerBar, { childList: true, subtree: true });
     }
+  },
+
+  bindPlaybackState() {
+    const video = document.querySelector<HTMLVideoElement>(selectors.video);
+    if (!video) return;
+
+    const sync = () => {
+      const playing = !video.paused && !video.ended;
+      document.body.classList.toggle('sp-playing', playing);
+      document.body.classList.toggle('sp-paused', !playing);
+    };
+
+    if (this.boundVideo !== video) {
+      if (this.boundVideo && this.onPlayStateChange) {
+        this.boundVideo.removeEventListener('play', this.onPlayStateChange);
+        this.boundVideo.removeEventListener('pause', this.onPlayStateChange);
+        this.boundVideo.removeEventListener('ended', this.onPlayStateChange);
+        this.boundVideo.removeEventListener('playing', this.onPlayStateChange);
+      }
+      this.boundVideo = video;
+      this.onPlayStateChange = sync;
+      video.addEventListener('play', sync);
+      video.addEventListener('pause', sync);
+      video.addEventListener('ended', sync);
+      video.addEventListener('playing', sync);
+    }
+
+    sync();
   },
 
   async onConfigChange(newConfig) {
@@ -144,10 +178,23 @@ export const renderer = createRenderer<
   stop() {
     this.unmountOverlay();
     this.observer?.disconnect();
+    if (this.boundVideo && this.onPlayStateChange) {
+      this.boundVideo.removeEventListener('play', this.onPlayStateChange);
+      this.boundVideo.removeEventListener('pause', this.onPlayStateChange);
+      this.boundVideo.removeEventListener('ended', this.onPlayStateChange);
+      this.boundVideo.removeEventListener('playing', this.onPlayStateChange);
+      this.boundVideo = null;
+    }
     if (this.onKeyDown) {
       document.removeEventListener('keydown', this.onKeyDown, true);
     }
-    document.body.classList.remove('spotify-skin', 'sp-mica', 'sp-lyrics-open');
+    document.body.classList.remove(
+      'spotify-skin',
+      'sp-mica',
+      'sp-lyrics-open',
+      'sp-playing',
+      'sp-paused',
+    );
     document.documentElement.style.removeProperty('--sp-user-accent');
     setPlayerApi(null);
   },

@@ -182,9 +182,14 @@ export const FullscreenLyrics = () => {
           <div class="sp-lyrics-artist">{nowPlaying()?.artist ?? ''}</div>
         </div>
         <button
+          aria-label="Close lyrics"
           class="sp-lyrics-close"
-          onClick={() => setLyricsOpen(false)}
+          onClick={(e) => {
+            e.stopPropagation();
+            setLyricsOpen(false);
+          }}
           title="Close lyrics (Esc)"
+          type="button"
         >
           <svg aria-hidden="true" height="22" viewBox="0 0 24 24" width="22">
             <path

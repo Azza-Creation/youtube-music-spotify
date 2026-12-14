@@ -3,9 +3,9 @@
 /* ------------------------------------------------------------------ */
 
 #sp-lyrics-overlay {
-  --sp-lyrics-top: var(--menu-bar-height, 0px);
+  --sp-lyrics-top: var(--menu-bar-height, 32px);
   position: fixed;
-  inset: var(--sp-lyrics-top) 0 var(--sp-player-height, 80px) 0;
+  inset: var(--sp-lyrics-top) 0 var(--sp-player-height, 84px) 0;
   z-index: 1000;
   display: flex;
   flex-direction: column;
@@ -51,28 +51,32 @@ body.sp-lyrics-open {
   inset: -120px;
   background-size: cover;
   background-position: center;
-  filter: blur(80px) saturate(1.6) brightness(0.9);
+  filter: blur(80px) saturate(1.5) brightness(0.85);
   transform: scale(1.2);
   transition: background-image 0.6s ease;
+  pointer-events: none;
 }
 
 .sp-lyrics-shade {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, rgba(0, 0, 0, 0.35) 0%, rgba(0, 0, 0, 0.15) 30%),
-    linear-gradient(0deg, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0) 35%),
-    rgba(0, 0, 0, 0.25);
+    linear-gradient(180deg, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.2) 30%),
+    linear-gradient(0deg, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0) 35%),
+    rgba(0, 0, 0, 0.3);
+  pointer-events: none;
 }
 
-/* Header: artwork + title/artist + close */
+/* Header: artwork + title/artist + close (always above scroller & no-drag) */
 .sp-lyrics-header {
   position: relative;
-  z-index: 1;
+  z-index: 20;
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 24px 32px 8px;
+  padding: 24px 36px 8px;
+  pointer-events: auto;
+  -webkit-app-region: no-drag;
 }
 
 .sp-lyrics-art {
@@ -91,6 +95,7 @@ body.sp-lyrics-open {
 .sp-lyrics-title {
   font-size: 18px;
   font-weight: 700;
+  color: var(--sp-accent-soft, #ffd1e6);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -98,28 +103,41 @@ body.sp-lyrics-open {
 
 .sp-lyrics-artist {
   font-size: 14px;
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--sp-accent-muted, rgba(255, 255, 255, 0.7));
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .sp-lyrics-close {
+  position: relative;
+  z-index: 21;
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
-  border: 0;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border: 1px solid
+    color-mix(in srgb, var(--sp-accent, #ff4f9a) 45%, transparent);
   border-radius: 50%;
-  color: #fff;
-  background: rgba(0, 0, 0, 0.35);
+  color: var(--sp-accent, #ff4f9a);
+  background: rgba(18, 18, 18, 0.6);
   cursor: pointer;
+  pointer-events: auto;
+  -webkit-app-region: no-drag;
   transition:
     background 0.15s,
+    color 0.15s,
+    border-color 0.15s,
     transform 0.15s;
 }
+.sp-lyrics-close svg {
+  pointer-events: none;
+}
 .sp-lyrics-close:hover {
-  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  border-color: #fff;
+  background: rgba(18, 18, 18, 0.85);
   transform: scale(1.06);
 }
 
@@ -155,11 +173,15 @@ body.sp-lyrics-open {
   line-height: 1.3;
   font-weight: 700;
   letter-spacing: -0.01em;
-  color: rgba(255, 255, 255, 0.45);
+  color: color-mix(
+    in srgb,
+    var(--sp-accent, #ff4f9a) 48%,
+    rgba(255, 255, 255, 0.3)
+  );
   transition:
-    color 0.35s ease,
-    opacity 0.35s ease,
-    transform 0.35s ease;
+    color 0.3s ease,
+    opacity 0.3s ease,
+    transform 0.3s ease;
   transform-origin: left center;
 }
 
@@ -167,27 +189,30 @@ body.sp-lyrics-open {
   cursor: pointer;
 }
 .sp-lyrics-lines.synced .sp-line:hover {
-  color: rgba(255, 255, 255, 0.85);
+  color: #fff;
   text-decoration: underline;
+  text-decoration-color: var(--sp-accent, #ff4f9a);
   text-decoration-thickness: 2px;
   text-underline-offset: 6px;
 }
 
 .sp-lyrics-lines.synced .sp-line.past {
-  color: rgba(255, 255, 255, 0.7);
+  color: color-mix(in srgb, var(--sp-accent, #ff4f9a) 74%, #ffffff);
 }
 
+/* Active highlighted line: crisp bright white with soft accent glow */
 .sp-lyrics-lines.synced .sp-line.active {
   color: #fff;
-  text-shadow: 0 0 24px rgba(255, 255, 255, 0.25);
+  text-shadow: 0 0 28px
+    color-mix(in srgb, var(--sp-accent, #ff4f9a) 55%, transparent);
 }
 
-/* Plain (unsynced) lyrics: all lines readable */
+/* Plain (unsynced) lyrics */
 .sp-lyrics-lines.plain {
   padding-top: 32px;
 }
 .sp-lyrics-lines.plain .sp-line {
-  color: #fff;
+  color: var(--sp-accent-soft, #ffd1e6);
   font-size: clamp(20px, 2vw, 30px);
 }
 
@@ -195,7 +220,7 @@ body.sp-lyrics-open {
 .sp-lyrics-note,
 .sp-lyrics-source {
   margin: 0;
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--sp-accent-muted, rgba(255, 255, 255, 0.7));
   font-size: 16px;
   font-weight: 600;
 }
@@ -236,7 +261,7 @@ body.sp-lyrics-open {
   margin: 0 4px;
   border: 0;
   border-radius: 50%;
-  color: var(--sp-subdued, #b3b3b3);
+  color: var(--sp-accent, #ff4f9a);
   background: transparent;
   cursor: pointer;
   position: relative;
@@ -249,7 +274,7 @@ body.sp-lyrics-open {
   transform: scale(1.06);
 }
 #sp-lyrics-button.active {
-  color: var(--sp-accent, #1ed760);
+  color: #fff;
 }
 #sp-lyrics-button.active::after {
   content: '';
@@ -259,6 +284,6 @@ body.sp-lyrics-open {
   width: 4px;
   height: 4px;
   border-radius: 50%;
-  background: currentColor;
+  background: var(--sp-accent, #ff4f9a);
   transform: translateX(-50%);
 }

@@ -1,39 +1,43 @@
 /*
  * Spotify-style design tokens, mapped onto YouTube Music's CSS variables.
- * Everything is scoped to body.spotify-skin so disabling the plugin restores
- * the stock look instantly.
+ * Keeps dark panels/backgrounds while applying the accent color (pink by
+ * default) to interactive controls, bars, and text accents, with crisp white
+ * on highlight/hover.
  */
 html:has(body.spotify-skin) {
   --sp-base: #000000;
   --sp-panel: #121212;
-  --sp-panel-top: #202020;
+  --sp-panel-top: #1d1d1d;
   --sp-elevated: #242424;
   --sp-hover: #2a2a2a;
   --sp-press: #333333;
   --sp-text: #ffffff;
   --sp-subdued: #b3b3b3;
   --sp-muted: #727272;
-  --sp-accent: var(--sp-user-accent, #1ed760);
+  --sp-accent: var(--sp-user-accent, #ff4f9a);
+  --sp-accent-soft: color-mix(in srgb, var(--sp-accent) 72%, #ffffff);
+  --sp-accent-muted: color-mix(in srgb, var(--sp-accent) 48%, #b3b3b3);
+  --sp-highlight: #ffffff;
   --sp-radius: 8px;
   --sp-gap: 8px;
   --sp-sidebar-width: 260px;
   --sp-nav-height: 64px;
-  --sp-player-height: 80px;
+  --sp-player-height: 84px;
   --sp-font:
     'Segoe UI Variable Display', 'Segoe UI Variable Text', 'Segoe UI',
     system-ui, -apple-system, sans-serif;
 
-  /* Match the in-app menu titlebar to the window base */
+  /* Match the in-app menu titlebar to the dark window base */
   --titlebar-background-color: var(--sp-base) !important;
 
   background: var(--sp-base) !important;
 }
 
-/* With Mica, let the Windows material show through behind the panels. */
+/* With Mica, let the Windows material show through behind the dark panels. */
 html:has(body.spotify-skin.sp-mica) {
   --sp-base: transparent;
-  --sp-panel: rgba(18, 18, 18, 0.86);
-  --sp-panel-top: rgba(34, 34, 34, 0.88);
+  --sp-panel: rgba(18, 18, 18, 0.88);
+  --sp-panel-top: rgba(30, 30, 30, 0.9);
   background: transparent !important;
 }
 
@@ -44,23 +48,23 @@ body.spotify-skin {
   --ytmusic-general-background-c: var(--sp-panel) !important;
   --ytmusic-brand-background-solid: var(--sp-panel) !important;
   --ytmusic-background: var(--sp-base) !important;
-  --ytmusic-text-primary: var(--sp-text) !important;
-  --ytmusic-text-secondary: var(--sp-subdued) !important;
+  --ytmusic-text-primary: var(--sp-accent-soft) !important;
+  --ytmusic-text-secondary: var(--sp-accent-muted) !important;
   --ytmusic-player-bar-background: var(--sp-base) !important;
   --ytmusic-nav-bar-background: transparent !important;
   --ytmusic-search-background: var(--sp-elevated) !important;
-  --ytmusic-color-white1: var(--sp-text) !important;
-  --ytmusic-color-white1-alpha70: var(--sp-subdued) !important;
+  --ytmusic-color-white1: var(--sp-accent-soft) !important;
+  --ytmusic-color-white1-alpha70: var(--sp-accent-muted) !important;
   --yt-spec-general-background-a: var(--sp-base) !important;
   --yt-spec-call-to-action: var(--sp-accent) !important;
   --ytmusic-nav-bar-height: var(--sp-nav-height) !important;
   --ytmusic-guide-width: var(--sp-sidebar-width) !important;
   --paper-slider-active-color: var(--sp-accent) !important;
-  --paper-slider-knob-color: #ffffff !important;
+  --paper-slider-knob-color: var(--sp-highlight) !important;
   --paper-toast-background-color: var(--sp-elevated) !important;
 
   background: var(--sp-base) !important;
-  color: var(--sp-text);
+  color: var(--sp-accent-soft);
   font-family: var(--sp-font) !important;
 }
 
@@ -76,7 +80,7 @@ body.spotify-skin * {
   font-family: var(--sp-font) !important;
 }
 
-/* Spotify-style thin, rounded scrollbars */
+/* Thin, rounded scrollbars tinted with the accent color */
 body.spotify-skin ::-webkit-scrollbar {
   width: 12px;
   height: 12px;
@@ -85,13 +89,13 @@ body.spotify-skin ::-webkit-scrollbar-track {
   background: transparent;
 }
 body.spotify-skin ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.28);
+  background: color-mix(in srgb, var(--sp-accent) 42%, transparent);
   border: 3px solid transparent;
   background-clip: content-box;
   border-radius: 999px;
 }
 body.spotify-skin ::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(255, 255, 255, 0.5);
+  background-color: var(--sp-highlight);
 }
 
 /* Selection */

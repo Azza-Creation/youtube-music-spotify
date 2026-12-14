@@ -1,9 +1,10 @@
 /* ------------------------------------------------------------------ */
-/*  Spotify 3-panel layout: sidebar card + main card + bottom bar      */
+/*  Spotify 3-panel layout: dark sidebar + dark main card + bottom bar */
+/*  Accent color on interactive elements & text; white on highlight.   */
 /* ------------------------------------------------------------------ */
 
 body.spotify-skin {
-  --sp-top-offset: calc(var(--menu-bar-height, 0px) + var(--sp-gap));
+  --sp-top-offset: calc(var(--menu-bar-height, 32px) + var(--sp-gap));
   --sp-bottom-gap: var(--sp-gap);
 }
 
@@ -11,7 +12,7 @@ body.spotify-skin:has(ytmusic-app-layout[player-visible]) {
   --sp-bottom-gap: calc(var(--sp-player-height) + var(--sp-gap));
 }
 
-/* Blend the in-app menu titlebar into the Mica / dark base */
+/* Blend the in-app menu titlebar into the dark / Mica base */
 body.spotify-skin #ytmd-title-bar-main-panel {
   background: var(--sp-base) !important;
   border-bottom: none !important;
@@ -27,7 +28,7 @@ body.spotify-skin .background-gradient.ytmusic-browse-response {
 }
 
 /* ------------------------------------------------------------------ */
-/*  Fixed left sidebar (rounded Spotify card)                          */
+/*  Fixed left sidebar (rounded dark Spotify card)                     */
 /* ------------------------------------------------------------------ */
 
 body.spotify-skin #mini-guide-background {
@@ -94,19 +95,36 @@ body.spotify-skin ytmusic-guide-entry-renderer tp-yt-paper-item {
   padding: 0 14px !important;
   min-height: 44px !important;
   border-radius: 6px !important;
-  color: var(--sp-subdued) !important;
+  color: var(--sp-accent-soft) !important;
   font-weight: 700 !important;
   background: transparent !important;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+body.spotify-skin ytmusic-guide-entry-renderer yt-icon {
+  color: var(--sp-accent) !important;
+  transition: color 0.15s ease;
+}
+
+body.spotify-skin ytmusic-guide-entry-renderer:hover tp-yt-paper-item,
+body.spotify-skin ytmusic-guide-entry-renderer:hover yt-icon {
+  color: var(--sp-highlight) !important;
 }
 
 body.spotify-skin ytmusic-guide-entry-renderer:hover tp-yt-paper-item {
-  color: var(--sp-text) !important;
   background: rgba(255, 255, 255, 0.06) !important;
 }
 
 body.spotify-skin ytmusic-guide-entry-renderer[active] tp-yt-paper-item {
-  color: var(--sp-text) !important;
+  color: var(--sp-highlight) !important;
   background: var(--sp-hover) !important;
+  box-shadow: inset 3px 0 0 var(--sp-accent);
+}
+
+body.spotify-skin ytmusic-guide-entry-renderer[active] yt-icon {
+  color: var(--sp-highlight) !important;
 }
 
 body.spotify-skin ytmusic-guide-renderer #divider {
@@ -119,19 +137,26 @@ body.spotify-skin ytmusic-guide-renderer yt-button-renderer button,
 body.spotify-skin ytmusic-guide-signin-promo-renderer button {
   border-radius: 999px !important;
   background: var(--sp-elevated) !important;
-  color: var(--sp-text) !important;
+  color: var(--sp-accent-soft) !important;
+  border: 1px solid color-mix(in srgb, var(--sp-accent) 40%, transparent) !important;
   font-weight: 700 !important;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
 }
 body.spotify-skin ytmusic-guide-renderer yt-button-renderer button:hover,
 body.spotify-skin ytmusic-guide-signin-promo-renderer button:hover {
   background: var(--sp-hover) !important;
+  color: var(--sp-highlight) !important;
+  border-color: var(--sp-highlight) !important;
 }
 
 /* ------------------------------------------------------------------ */
-/*  Main content rounded card + top bar                                */
+/*  Main content rounded dark card + top bar                           */
 /* ------------------------------------------------------------------ */
 
-/* Rounded Spotify panel sitting behind the scrollable main view */
+/* Rounded dark Spotify panel sitting behind the scrollable main view */
 body.spotify-skin ytmusic-app-layout::before {
   content: '';
   position: fixed;
@@ -156,7 +181,7 @@ body.spotify-skin ytmusic-app-layout::after {
   z-index: 6;
   left: var(--sp-sidebar-width);
   right: var(--sp-gap);
-  top: var(--menu-bar-height, 0px);
+  top: var(--menu-bar-height, 32px);
   height: var(--sp-gap);
   background: var(--sp-base);
   pointer-events: none;
@@ -170,7 +195,7 @@ body.spotify-skin #nav-bar-background {
   top: var(--sp-top-offset) !important;
   height: var(--sp-nav-height) !important;
   border-radius: var(--sp-radius) var(--sp-radius) 0 0 !important;
-  background: rgba(24, 24, 24, 0.85) !important;
+  background: rgba(20, 20, 20, 0.86) !important;
   backdrop-filter: blur(20px);
   border-bottom: none !important;
 }
@@ -208,6 +233,15 @@ body.spotify-skin ytmusic-nav-bar #right-content {
   padding: 0 !important;
 }
 
+body.spotify-skin ytmusic-nav-bar #right-content yt-icon-button {
+  color: var(--sp-accent) !important;
+  transition: color 0.15s ease;
+}
+
+body.spotify-skin ytmusic-nav-bar #right-content yt-icon-button:hover {
+  color: var(--sp-highlight) !important;
+}
+
 /* Pill-shaped Spotify search bar */
 body.spotify-skin ytmusic-search-box {
   height: 40px !important;
@@ -220,22 +254,30 @@ body.spotify-skin ytmusic-search-box .search-box {
   height: 40px !important;
   border-radius: 999px !important;
   background: var(--sp-elevated) !important;
-  border: 1px solid transparent !important;
+  border: 1px solid color-mix(in srgb, var(--sp-accent) 30%, transparent) !important;
   padding: 0 12px !important;
   transition:
     background 0.15s ease,
     border-color 0.15s ease;
 }
 
+body.spotify-skin ytmusic-search-box .search-icon {
+  color: var(--sp-accent) !important;
+}
+
 body.spotify-skin ytmusic-search-box .search-box:hover {
   background: var(--sp-hover) !important;
-  border-color: rgba(255, 255, 255, 0.14) !important;
+  border-color: var(--sp-accent) !important;
 }
 
 body.spotify-skin ytmusic-search-box[opened] .search-box,
 body.spotify-skin ytmusic-search-box:focus-within .search-box {
   background: var(--sp-hover) !important;
-  border-color: rgba(255, 255, 255, 0.75) !important;
+  border-color: var(--sp-highlight) !important;
+}
+
+body.spotify-skin ytmusic-search-box input {
+  color: var(--sp-highlight) !important;
 }
 
 body.spotify-skin ytmusic-search-box #suggestion-list {
@@ -257,7 +299,7 @@ body.spotify-skin ytmusic-search-page {
   box-sizing: border-box !important;
 }
 
-/* Player page (Up Next / Queue / Video) inside the same rounded main card */
+/* Player page (Up Next / Queue / Video) inside the same rounded dark main card */
 body.spotify-skin ytmusic-player-page {
   left: var(--sp-sidebar-width) !important;
   right: var(--sp-gap) !important;
@@ -271,26 +313,44 @@ body.spotify-skin ytmusic-player-page {
   overflow: hidden !important;
 }
 
+/* Player page tabs (UP NEXT / LYRICS / RELATED) */
+body.spotify-skin ytmusic-player-page tp-yt-paper-tab {
+  color: var(--sp-accent-muted) !important;
+}
+body.spotify-skin ytmusic-player-page tp-yt-paper-tab:hover,
+body.spotify-skin ytmusic-player-page tp-yt-paper-tab.iron-selected {
+  color: var(--sp-highlight) !important;
+}
+body.spotify-skin ytmusic-player-page #selectionBar {
+  border-color: var(--sp-accent) !important;
+}
+
 /* ------------------------------------------------------------------ */
-/*  Spotify-style filter chips, cards, hover play button & lists       */
+/*  Filter chips, cards, hover play button, headings & lists           */
 /* ------------------------------------------------------------------ */
 
 /* Mood / genre filter pills */
 body.spotify-skin ytmusic-chip-cloud-chip-renderer a {
   border-radius: 999px !important;
-  background: rgba(255, 255, 255, 0.08) !important;
-  border: none !important;
-  color: var(--sp-text) !important;
+  background: rgba(255, 255, 255, 0.07) !important;
+  border: 1px solid color-mix(in srgb, var(--sp-accent) 28%, transparent) !important;
+  color: var(--sp-accent-soft) !important;
   font-weight: 500 !important;
-  transition: background 0.15s ease;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
 }
 
 body.spotify-skin ytmusic-chip-cloud-chip-renderer a:hover {
-  background: rgba(255, 255, 255, 0.16) !important;
+  background: rgba(255, 255, 255, 0.14) !important;
+  border-color: var(--sp-highlight) !important;
+  color: var(--sp-highlight) !important;
 }
 
 body.spotify-skin ytmusic-chip-cloud-chip-renderer[is-selected] a {
-  background: #ffffff !important;
+  background: var(--sp-highlight) !important;
+  border-color: var(--sp-highlight) !important;
   color: #000000 !important;
   font-weight: 700 !important;
 }
@@ -307,6 +367,17 @@ body.spotify-skin ytmusic-two-row-item-renderer:hover {
   background: rgba(255, 255, 255, 0.08) !important;
 }
 
+body.spotify-skin ytmusic-two-row-item-renderer .title,
+body.spotify-skin ytmusic-two-row-item-renderer .title a {
+  color: var(--sp-accent-soft) !important;
+  transition: color 0.15s ease;
+}
+
+body.spotify-skin ytmusic-two-row-item-renderer:hover .title,
+body.spotify-skin ytmusic-two-row-item-renderer:hover .title a {
+  color: var(--sp-highlight) !important;
+}
+
 body.spotify-skin ytmusic-two-row-item-renderer .image-wrapper,
 body.spotify-skin ytmusic-two-row-item-renderer ytmusic-thumbnail-renderer {
   border-radius: 6px !important;
@@ -314,7 +385,7 @@ body.spotify-skin ytmusic-two-row-item-renderer ytmusic-thumbnail-renderer {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
 }
 
-/* Spotify's round accent-colored play button on cards */
+/* Round pink play button on cards (turns white on hover) */
 body.spotify-skin ytmusic-two-row-item-renderer ytmusic-play-button-renderer {
   --ytmusic-play-button-background-color: var(--sp-accent) !important;
   --ytmusic-play-button-active-background-color: var(--sp-accent) !important;
@@ -343,6 +414,8 @@ body.spotify-skin
 body.spotify-skin
   ytmusic-two-row-item-renderer
   ytmusic-play-button-renderer:hover {
+  --ytmusic-play-button-background-color: var(--sp-highlight) !important;
+  --ytmusic-play-button-active-background-color: var(--sp-highlight) !important;
   transform: scale(1.06) !important;
 }
 
@@ -358,13 +431,25 @@ body.spotify-skin ytmusic-responsive-list-item-renderer:hover {
   background: rgba(255, 255, 255, 0.08) !important;
 }
 
-/* Section headings */
-body.spotify-skin ytmusic-carousel-shelf-basic-header-renderer .title {
+body.spotify-skin ytmusic-responsive-list-item-renderer:hover .title,
+body.spotify-skin ytmusic-responsive-list-item-renderer:hover .title a {
+  color: var(--sp-highlight) !important;
+}
+
+/* Section headings in vibrant accent pink */
+body.spotify-skin ytmusic-carousel-shelf-basic-header-renderer .title,
+body.spotify-skin ytmusic-carousel-shelf-basic-header-renderer .title a,
+body.spotify-skin ytmusic-shelf-renderer .title {
+  color: var(--sp-accent) !important;
   font-weight: 700 !important;
   letter-spacing: -0.02em !important;
 }
 
-/* Narrow window fallback: allow the collapsed guide to still look tidy */
+body.spotify-skin ytmusic-carousel-shelf-basic-header-renderer .title a:hover {
+  color: var(--sp-highlight) !important;
+}
+
+/* Narrow window fallback */
 body.spotify-skin ytmusic-app[guide-collapsed] {
   --sp-sidebar-width: 8px;
 }
