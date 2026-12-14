@@ -8,6 +8,7 @@ import layoutStyle from './styles/layout.css?inline';
 import lyricsStyle from './styles/lyrics.css?inline';
 import paletteStyle from './styles/palette.css?inline';
 import playerBarStyle from './styles/player-bar.css?inline';
+import windowStyle from './styles/window.css?inline';
 import { defaultSpotifySkinConfig, type SpotifySkinConfig } from './types';
 
 export default createPlugin<
@@ -21,7 +22,13 @@ export default createPlugin<
   addedVersion: '3.12.x',
   restartNeeded: false,
   config: defaultSpotifySkinConfig,
-  stylesheets: [paletteStyle, layoutStyle, playerBarStyle, lyricsStyle],
+  stylesheets: [
+    paletteStyle,
+    layoutStyle,
+    playerBarStyle,
+    lyricsStyle,
+    windowStyle,
+  ],
   menu: onMenu,
   backend,
   renderer,

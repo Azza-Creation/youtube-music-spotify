@@ -32,13 +32,18 @@ export const onRendererLoad = async ({
   stylesheet.replaceSync(scrollStyle);
   document.adoptedStyleSheets = [...document.adoptedStyleSheets, stylesheet];
 
+  const useSpotifySkin =
+    await window.mainConfig.plugins.isEnabled('spotify-skin');
+
   render(
     () => (
       <TitleBar
         enableController={
           isNotWindowsOrMacOS && !config().hideDOMWindowControls
         }
-        initialCollapsed={window.mainConfig.get('options.hideMenu')}
+        initialCollapsed={
+          useSpotifySkin || window.mainConfig.get('options.hideMenu')
+        }
         ipc={ipc}
         isMacOS={isMacOS}
       />

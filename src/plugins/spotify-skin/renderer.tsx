@@ -3,13 +3,25 @@ import { render } from 'solid-js/web';
 import { getSongInfo } from '@/providers/song-info-front';
 import { createRenderer } from '@/utils';
 
-import { ensureLyricsButton, removeLyricsButton } from './lyrics/button';
+import { WindowControls } from './controls/WindowControls';
+import {
+  ensureFullscreenButton,
+  ensureLyricsButton,
+  removeFullscreenButton,
+  removeLyricsButton,
+  syncFullscreenButton,
+} from './lyrics/button';
 import { FullscreenLyrics } from './lyrics/FullscreenLyrics';
 import {
+  bindWindowIpc,
+  exitFullscreen,
+  isFullscreen,
+  setIsFullscreen,
   setLyricsOpen,
   setLyricsPluginEnabled,
   setNowPlaying,
   setPlayerApi,
+  toggleFullscreen,
   toggleLyrics,
 } from './lyrics/state';
 import { GUIDE_COLLAPSED_ATTR, selectors } from './selectors';
@@ -39,17 +51,27 @@ const openGuide = () => {
   document.querySelector<HTMLElement>(selectors.guideButton)?.click();
 };
 
+const applyFullscreenClass = (fullscreen: boolean) => {
+  setIsFullscreen(fullscreen);
+  document.body.classList.toggle('sp-fullscreen', fullscreen);
+  syncFullscreenButton();
+};
+
 export const renderer = createRenderer<
   {
     config: SpotifySkinConfig | null;
     disposeOverlay?: () => void;
     overlayHost?: HTMLElement;
+    disposeControls?: () => void;
+    controlsHost?: HTMLElement;
     observer?: MutationObserver;
     onKeyDown?: (e: KeyboardEvent) => void;
     boundVideo?: HTMLVideoElement | null;
     onPlayStateChange?: () => void;
     applyConfig: (config: SpotifySkinConfig) => Promise<void>;
     bindPlaybackState: () => void;
+    mountWindowControls: () => void;
+    unmountWindowControls: () => void;
     mountOverlay: () => void;
     unmountOverlay: () => void;
   },
@@ -59,6 +81,24 @@ export const renderer = createRenderer<
 
   async start(ctx: RendererContext<SpotifySkinConfig>) {
     document.body.classList.add('spotify-skin', 'sp-paused');
+    bindWindowIpc(ctx.ipc.invoke.bind(ctx.ipc));
+
+    if (isWindows()) {
+      this.mountWindowControls();
+    }
+
+    const initialFs = (await ctx.ipc.invoke(
+      'spotify-skin:window-is-fullscreen',
+    )) as boolean;
+    applyFullscreenClass(Boolean(initialFs));
+
+    ctx.ipc.on('spotify-skin:fullscreen-changed', (fullscreen: boolean) => {
+      applyFullscreenClass(Boolean(fullscreen));
+    });
+    ctx.ipc.on('spotify-skin:focus-changed', (focused: boolean) => {
+      document.body.classList.toggle('sp-unfocused', !focused);
+    });
+
     await this.applyConfig(await ctx.getConfig());
 
     updateNowPlaying(getSongInfo());
@@ -71,6 +111,19 @@ export const renderer = createRenderer<
     );
 
     this.onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'F11') {
+        e.preventDefault();
+        toggleFullscreen();
+        return;
+      }
+      if (
+        e.key === 'Escape' &&
+        isFullscreen() &&
+        !this.config?.fullscreenLyrics
+      ) {
+        exitFullscreen();
+        return;
+      }
       if (!this.config?.fullscreenLyrics) return;
       if (
         e.ctrlKey &&
@@ -92,14 +145,16 @@ export const renderer = createRenderer<
     api.addEventListener('videodatachange', () => this.bindPlaybackState());
 
     if (this.config?.fullscreenLyrics) ensureLyricsButton();
+    ensureFullscreenButton();
 
     // YouTube Music sometimes re-renders the player bar; re-insert our
-    // button when that happens and keep its "active" state in sync.
+    // buttons when that happens and keep playback state in sync.
     const playerBar = document.querySelector(selectors.playerBar);
     if (playerBar) {
       this.observer?.disconnect();
       this.observer = new MutationObserver(() => {
         if (this.config?.fullscreenLyrics) ensureLyricsButton();
+        ensureFullscreenButton();
         this.bindPlaybackState();
       });
       this.observer.observe(playerBar, { childList: true, subtree: true });
@@ -156,13 +211,30 @@ export const renderer = createRenderer<
     } else {
       this.unmountOverlay();
     }
+    ensureFullscreenButton();
+  },
+
+  mountWindowControls() {
+    if (this.controlsHost) return;
+    this.controlsHost = document.createElement('div');
+    this.controlsHost.id = 'sp-window-controls-host';
+    document.body.appendChild(this.controlsHost);
+    this.disposeControls = render(() => <WindowControls />, this.controlsHost);
+  },
+
+  unmountWindowControls() {
+    this.disposeControls?.();
+    this.disposeControls = undefined;
+    this.controlsHost?.remove();
+    this.controlsHost = undefined;
   },
 
   mountOverlay() {
     if (this.overlayHost) return;
     this.overlayHost = document.createElement('div');
     this.overlayHost.id = 'sp-lyrics-host';
-    document.body.appendChild(this.overlayHost);
+    const parent = document.querySelector(selectors.layout) ?? document.body;
+    parent.appendChild(this.overlayHost);
     this.disposeOverlay = render(() => <FullscreenLyrics />, this.overlayHost);
   },
 
@@ -177,6 +249,8 @@ export const renderer = createRenderer<
 
   stop() {
     this.unmountOverlay();
+    this.unmountWindowControls();
+    removeFullscreenButton();
     this.observer?.disconnect();
     if (this.boundVideo && this.onPlayStateChange) {
       this.boundVideo.removeEventListener('play', this.onPlayStateChange);
@@ -194,8 +268,11 @@ export const renderer = createRenderer<
       'sp-lyrics-open',
       'sp-playing',
       'sp-paused',
+      'sp-fullscreen',
+      'sp-unfocused',
     );
     document.documentElement.style.removeProperty('--sp-user-accent');
+    bindWindowIpc(null);
     setPlayerApi(null);
   },
 });

@@ -18,8 +18,8 @@ body.spotify-skin ytmusic-app-layout[player-visible] ytmusic-player-bar {
   z-index: 10 !important;
   display: grid !important;
   grid-template-areas: 'middle start end' !important;
-  grid-template-columns: minmax(220px, 1fr) minmax(300px, 1.2fr) minmax(
-      370px,
+  grid-template-columns: minmax(210px, 1fr) minmax(290px, 1.15fr) minmax(
+      405px,
       1fr
     ) !important;
   column-gap: 16px !important;
@@ -277,24 +277,27 @@ body.spotify-skin ytmusic-player-bar .right-controls-buttons {
 body.spotify-skin ytmusic-player-bar #sp-lyrics-button {
   order: 1;
 }
-body.spotify-skin ytmusic-player-bar .right-controls .captions {
+body.spotify-skin ytmusic-player-bar #sp-fullscreen-button {
   order: 2;
 }
-body.spotify-skin ytmusic-player-bar .right-controls .repeat {
+body.spotify-skin ytmusic-player-bar .right-controls .captions {
   order: 3;
 }
-body.spotify-skin ytmusic-player-bar .right-controls .shuffle {
+body.spotify-skin ytmusic-player-bar .right-controls .repeat {
   order: 4;
 }
-body.spotify-skin ytmusic-player-bar .right-controls .volume {
+body.spotify-skin ytmusic-player-bar .right-controls .shuffle {
   order: 5;
+}
+body.spotify-skin ytmusic-player-bar .right-controls .volume {
+  order: 6;
 }
 body.spotify-skin ytmusic-player-bar #volume-slider {
   opacity: 1 !important;
   pointer-events: auto !important;
   width: 96px !important;
   min-width: 72px !important;
-  order: 6 !important;
+  order: 7 !important;
   margin-left: -4px !important;
   --paper-slider-height: 4px !important;
   --paper-slider-active-color: var(--sp-accent) !important;
@@ -302,10 +305,10 @@ body.spotify-skin ytmusic-player-bar #volume-slider {
   --paper-slider-knob-color: var(--sp-accent) !important;
 }
 body.spotify-skin ytmusic-player-bar .toggle-player-page-button {
-  order: 7 !important;
+  order: 8 !important;
 }
 body.spotify-skin ytmusic-player-bar .exit-fullscreen-button {
-  order: 8 !important;
+  order: 9 !important;
 }
 
 body.spotify-skin ytmusic-player-bar #volume-slider:hover,

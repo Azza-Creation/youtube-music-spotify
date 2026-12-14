@@ -3,9 +3,8 @@
 /* ------------------------------------------------------------------ */
 
 #sp-lyrics-overlay {
-  --sp-lyrics-top: var(--menu-bar-height, 32px);
   position: fixed;
-  inset: var(--sp-lyrics-top) 0 var(--sp-player-height, 84px) 0;
+  inset: 0 0 var(--sp-player-height, 84px) 0;
   z-index: 1000;
   display: flex;
   flex-direction: column;
@@ -33,12 +32,16 @@
     visibility 0s;
 }
 
-/* Keep the bottom player bar usable and opaque above the overlay. */
-body.sp-lyrics-open #player-bar-background {
+/* Keep the bottom player bar usable and above the overlay (higher specificity than player-bar.css). */
+body.spotify-skin.sp-lyrics-open
+  ytmusic-app-layout[player-visible]
+  #player-bar-background {
   z-index: 1001 !important;
   box-shadow: none !important;
 }
-body.sp-lyrics-open ytmusic-player-bar {
+body.spotify-skin.sp-lyrics-open
+  ytmusic-app-layout[player-visible]
+  ytmusic-player-bar {
   z-index: 1002 !important;
 }
 body.sp-lyrics-open {
@@ -67,14 +70,14 @@ body.sp-lyrics-open {
   pointer-events: none;
 }
 
-/* Header: artwork + title/artist + close (always above scroller & no-drag) */
+/* Header: artwork + title/artist + fullscreen & close buttons */
 .sp-lyrics-header {
   position: relative;
   z-index: 20;
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 24px 36px 8px;
+  padding: calc(var(--menu-bar-height, 32px) + 12px) 36px 8px;
   pointer-events: auto;
   -webkit-app-region: no-drag;
 }
@@ -109,6 +112,14 @@ body.sp-lyrics-open {
   text-overflow: ellipsis;
 }
 
+.sp-lyrics-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.sp-lyrics-action,
 .sp-lyrics-close {
   position: relative;
   z-index: 21;
@@ -121,7 +132,8 @@ body.sp-lyrics-open {
     color-mix(in srgb, var(--sp-accent, #ff4f9a) 45%, transparent);
   border-radius: 50%;
   color: var(--sp-accent, #ff4f9a);
-  background: rgba(18, 18, 18, 0.6);
+  background: rgba(18, 18, 18, 0.55);
+  backdrop-filter: blur(12px);
   cursor: pointer;
   pointer-events: auto;
   -webkit-app-region: no-drag;
@@ -131,9 +143,12 @@ body.sp-lyrics-open {
     border-color 0.15s,
     transform 0.15s;
 }
+.sp-lyrics-action svg,
 .sp-lyrics-close svg {
   pointer-events: none;
 }
+.sp-lyrics-action:hover,
+.sp-lyrics-action.active,
 .sp-lyrics-close:hover {
   color: #fff;
   border-color: #fff;

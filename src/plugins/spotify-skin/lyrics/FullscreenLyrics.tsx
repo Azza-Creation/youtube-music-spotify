@@ -16,11 +16,14 @@ import { lyricsStore } from '@/plugins/synced-lyrics/renderer/store';
 import { findActiveLine } from './active-line';
 import { syncLyricsButton } from './button';
 import {
+  exitFullscreen,
+  isFullscreen,
   isLyricsOpen,
   lyricsPluginEnabled,
   nowPlaying,
   seekToMs,
   setLyricsOpen,
+  toggleFullscreen,
 } from './state';
 
 import type { LineLyrics } from '@/plugins/synced-lyrics/types';
@@ -156,9 +159,14 @@ export const FullscreenLyrics = () => {
     }),
   );
 
-  // Esc closes the overlay.
+  // Esc exits True Fullscreen first if active, otherwise closes lyrics.
   const onKey = (e: KeyboardEvent) => {
-    if (e.key === 'Escape' && isLyricsOpen()) setLyricsOpen(false);
+    if (e.key !== 'Escape') return;
+    if (isFullscreen()) {
+      exitFullscreen();
+      return;
+    }
+    if (isLyricsOpen()) setLyricsOpen(false);
   };
   document.addEventListener('keydown', onKey);
   onCleanup(() => document.removeEventListener('keydown', onKey));
@@ -194,23 +202,68 @@ export const FullscreenLyrics = () => {
           <div class="sp-lyrics-title">{nowPlaying()?.title ?? ''}</div>
           <div class="sp-lyrics-artist">{nowPlaying()?.artist ?? ''}</div>
         </div>
-        <button
-          aria-label="Close lyrics"
-          class="sp-lyrics-close"
-          onClick={(e) => {
-            e.stopPropagation();
-            setLyricsOpen(false);
-          }}
-          title="Close lyrics (Esc)"
-          type="button"
-        >
-          <svg aria-hidden="true" height="22" viewBox="0 0 24 24" width="22">
-            <path
-              d="M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6L19 6.4 17.6 5 12 10.6z"
-              fill="currentColor"
-            />
-          </svg>
-        </button>
+        <div class="sp-lyrics-actions">
+          <button
+            aria-label={isFullscreen() ? 'Exit fullscreen' : 'Fullscreen'}
+            aria-pressed={isFullscreen()}
+            class="sp-lyrics-action"
+            classList={{ active: isFullscreen() }}
+            onClick={(e) => {
+              e.stopPropagation();
+              toggleFullscreen();
+            }}
+            title={
+              isFullscreen() ? 'Exit fullscreen (F11)' : 'Fullscreen (F11)'
+            }
+            type="button"
+          >
+            <Show
+              fallback={
+                <svg
+                  aria-hidden="true"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  width="20"
+                >
+                  <path
+                    d="M4 9V4h5v2H6v3H4Zm11-5h5v5h-2V6h-3V4ZM6 15v3h3v2H4v-5h2Zm12 3v-3h2v5h-5v-2h3Z"
+                    fill="currentColor"
+                  />
+                </svg>
+              }
+              when={isFullscreen()}
+            >
+              <svg
+                aria-hidden="true"
+                height="20"
+                viewBox="0 0 24 24"
+                width="20"
+              >
+                <path
+                  d="M9 4v5H4V7h3V4h2Zm6 0h2v3h3v2h-5V4ZM4 15h5v5H7v-3H4v-2Zm11 0h5v2h-3v3h-2v-5Z"
+                  fill="currentColor"
+                />
+              </svg>
+            </Show>
+          </button>
+          <button
+            aria-label="Close lyrics"
+            class="sp-lyrics-close"
+            onClick={(e) => {
+              e.stopPropagation();
+              setLyricsOpen(false);
+            }}
+            title="Close lyrics (Esc)"
+            type="button"
+          >
+            <svg aria-hidden="true" height="22" viewBox="0 0 24 24" width="22">
+              <path
+                d="M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6L19 6.4 17.6 5 12 10.6z"
+                fill="currentColor"
+              />
+            </svg>
+          </button>
+        </div>
       </header>
 
       <div
