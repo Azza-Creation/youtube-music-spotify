@@ -306,6 +306,11 @@ body.spotify-skin ytmusic-player-bar #progress-bar {
   --paper-slider-knob-color: var(--sp-accent) !important;
 }
 
+body.spotify-skin ytmusic-player-bar #progress-bar #sliderContainer {
+  width: calc(100% - 16px) !important;
+  margin: 0 8px !important;
+}
+
 body.spotify-skin ytmusic-player-bar #progress-bar:hover,
 body.spotify-skin ytmusic-player-bar #progress-bar:focus-within {
   --paper-slider-active-color: var(--sp-highlight) !important;
@@ -414,6 +419,11 @@ body.spotify-skin ytmusic-player-bar #volume-slider {
   --paper-slider-container-color: rgba(255, 255, 255, 0.18) !important;
   --paper-slider-knob-color: var(--sp-accent) !important;
 }
+body.spotify-skin ytmusic-player-bar #volume-slider #sliderContainer {
+  width: calc(100% - 20px) !important;
+  margin: 0 10px !important;
+}
+
 body.spotify-skin ytmusic-player-bar .right-controls #expanding-menu {
   order: 8 !important;
 }
